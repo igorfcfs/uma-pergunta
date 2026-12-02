@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uma pergunta pra você</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, playful, a little nerdy
+   IDEA: a love letter with a cute character and an HTTP 400 joke
+   PICTURE: original blushing heart character floating among bubbling hearts
+   COLOUR and TYPE: pastel pink field, berry accent, Fredoka + Nunito, mono only for the error
+   LAYOUT: one centered card on one screen, mobile-first */
+:root{--bg:#ffe4ec;--bg2:#ffd0de;--card:#fff8fa;--ink:#4a1e2c;--soft:#8a5464;--berry:#e8447a;--berry2:#c92a60;--mint:#7fd1b9;--shadow:0 18px 50px -18px rgba(201,42,96,.45)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg) 0%,var(--bg2) 100%);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+#hearts{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.h{position:absolute;bottom:-60px;animation:rise linear forwards;opacity:.8}
+.h svg{display:block;width:100%;height:100%}
+@keyframes rise{0%{transform:translate(0,0) scale(.6) rotate(0)}50%{transform:translate(var(--dx),-55vh) scale(1) rotate(12deg)}100%{transform:translate(calc(var(--dx)*-1),-115vh) scale(.9) rotate(-10deg);opacity:0}}
+main{position:relative;z-index:1;min-height:100%;display:grid;place-items:center;padding:24px 18px calc(24px + env(safe-area-inset-bottom))}
+.card{width:min(440px,100%);background:var(--card);border-radius:32px;padding:28px 24px 26px;text-align:center;box-shadow:var(--shadow);position:relative}
+.pic{width:150px;height:150px;margin:-92px auto 4px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+h1{font:700 clamp(30px,8vw,40px)/1.08 Fredoka,Nunito,sans-serif;margin:6px 0 8px;text-wrap:balance}
+p.sub{margin:0 0 22px;color:var(--soft)}
+.btns{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:72px}
+button{font:600 18px Fredoka,Nunito,sans-serif;border:0;border-radius:999px;padding:14px 28px;min-height:52px;cursor:pointer;transition:transform .25s,font-size .25s,padding .25s,background .25s}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#yes{--g:1;background:linear-gradient(135deg,#ff7aa2 0%,#e8447a 55%,#c92a60 100%);color:#fff;font-weight:700;font-size:calc(22px*var(--g));padding:calc(16px*var(--g)) calc(44px*var(--g));min-height:60px;box-shadow:0 14px 30px -12px var(--berry2),inset 0 2px 0 rgba(255,255,255,.35);text-shadow:0 1px 0 rgba(0,0,0,.12);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 14px 30px -12px var(--berry2),0 0 0 0 rgba(232,68,122,.45),inset 0 2px 0 rgba(255,255,255,.35)}50%{box-shadow:0 14px 30px -12px var(--berry2),0 0 0 14px rgba(232,68,122,0),inset 0 2px 0 rgba(255,255,255,.35)}}
+#yes:active{transform:scale(.96)}
+#no{background:#f1e3e8;color:var(--soft);z-index:5}
+#no.flee{position:fixed;transition:left .3s cubic-bezier(.3,1.4,.5,1),top .3s cubic-bezier(.3,1.4,.5,1)}
+.btns.stack2{flex-direction:column;gap:12px}.btns.stack2 #yes{width:100%}.btns.stack2 #no{width:auto}
+#no.crack{animation:crack .32s linear}
+@keyframes crack{0%{transform:rotate(0)}20%{transform:rotate(-6deg) scale(1.05)}40%{transform:rotate(6deg) scale(1.08)}60%{transform:rotate(-8deg) scale(1.1);filter:brightness(1.2)}80%{transform:rotate(8deg) scale(1.15);filter:brightness(1.4)}100%{transform:scale(1.2);filter:brightness(1.6)}}
+#no.gone{opacity:0;transform:scale(.2);pointer-events:none}
+#no.back{animation:back .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes back{from{opacity:0;transform:scale(.2)}}
+.hint{min-height:48px;margin:16px 0 0;font-size:15px;color:var(--soft);text-wrap:balance}
+.foot{margin-top:18px;font-size:13px;color:var(--soft);opacity:.85}
+/* modal 400 */
+.modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:rgba(74,30,44,.45);backdrop-filter:blur(3px)}
+.modal.on{display:grid;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.term{width:min(400px,100%);background:#2b1420;color:#ffe4ec;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);text-align:left;animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.bar{display:flex;gap:7px;padding:12px 14px;background:#3d1d2d}
+.bar i{width:12px;height:12px;border-radius:50%;background:#ff6b8b}.bar i:nth-child(2){background:#ffc46b}.bar i:nth-child(3){background:var(--mint)}
+.term pre{margin:0;padding:16px 18px 6px;font:500 14px/1.6 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap}
+.term .r{color:#ff7aa2;font-weight:700}.term .g{color:var(--mint)}.term .c{color:#b98a9b}
+.term button{margin:10px 18px 18px;background:var(--berry);color:#fff;width:calc(100% - 36px)}
+/* success */
+#done{display:none}
+#done.on{display:block;animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.ok{display:inline-block;font:700 14px "JetBrains Mono",ui-monospace,monospace;background:#e3f7f1;color:#1f7a60;border-radius:8px;padding:4px 10px;margin-bottom:6px}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 18px}
+.chip{background:#fbe9ef;color:var(--ink);font-size:16px;padding:12px 10px;border:2px solid transparent;min-height:50px}
+.chip[aria-pressed=true]{border-color:var(--berry);background:#fff;color:var(--berry2)}
+.go{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:var(--berry);color:#fff;font:600 18px Fredoka,sans-serif;border-radius:999px;min-height:54px;padding:12px 20px}
+.go[aria-disabled=true]{opacity:.45;pointer-events:none}
+.msg{margin:12px 0 0;font-size:14px;color:var(--soft)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){.h,.pic,.term{animation:none!important}#no.flee{transition:none}}
+</style>
+</head>
+<body>
+<div id="hearts" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main>
+  <section class="card" id="ask">
+    <svg class="pic" viewBox="0 0 160 160" aria-hidden="true">
+      <defs>
+        <radialGradient id="hg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ff9ab8"/><stop offset="1" stop-color="#e8447a"/></radialGradient>
+      </defs>
+      <ellipse cx="80" cy="148" rx="38" ry="6" fill="#c92a60" opacity=".15"/>
+      <path d="M80 136C40 108 14 84 14 56 14 36 30 20 50 20c13 0 24 7 30 18 6-11 17-18 30-18 20 0 36 16 36 36 0 28-26 52-66 80z" fill="url(#hg)"/>
+      <path d="M36 44c4-10 14-15 22-13" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".6"/>
+      <circle cx="60" cy="70" r="6" fill="#4a1e2c"/><circle cx="100" cy="70" r="6" fill="#4a1e2c"/>
+      <circle cx="62" cy="68" r="2" fill="#fff"/><circle cx="102" cy="68" r="2" fill="#fff"/>
+      <ellipse cx="48" cy="84" rx="9" ry="5" fill="#ff6b98" opacity=".7"/><ellipse cx="112" cy="84" rx="9" ry="5" fill="#ff6b98" opacity=".7"/>
+      <path d="M70 84q10 10 20 0" stroke="#4a1e2c" stroke-width="4" stroke-linecap="round" fill="none"/>
+    </svg>
+    <h1 id="title">Kauane, quer sair comigo?</h1>
+    <p class="sub" id="sub">Pensei em te perguntar de um jeito diferente…</p>
+    <div class="btns" id="btns">
+      <button id="yes" type="button">Sim 💖</button>
+      <button id="no" type="button">Não</button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <p class="foot" id="foot">Brincadeiras à parte: pode me responder no zap, sem pressão 🙂</p>
+  </section>
+
+  <section class="card" id="done" aria-live="polite">
+    <div class="ok">HTTP/1.1 200 OK</div>
+    <h1 id="doneTitle">Eba! Sabia 🥰</h1>
+    <p class="sub" style="margin-bottom:0">Agora escolhe o rolê:</p>
+    <div class="chips" id="chips"></div>
+    <a class="go" id="go" href="#" target="_blank" rel="noopener" aria-disabled="true">Confirmar no WhatsApp</a>
+    <p class="msg" id="msg">Escolhe uma opção acima 👆</p>
+  </section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="errT">
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i></div>
+<pre id="errT"><span class="c">POST /resposta</span>
+<span class="c">{ "resposta": "não" }</span>
+
+<span class="r">400 Bad Request</span>
+Erro: valor inválido para o campo "resposta".
+Valores aceitos: <span class="g">["sim"]</span></pre>
+    <button type="button" id="retry">Tentar de novo</button>
+  </div>
+</div>
+
+<script>
+{
+  /* ===== Configure aqui ===== */
+  const NOME = 'Kauane';
+  const DE = 'Igor';
+  const WHATSAPP = '5511930442308'; // seu número com DDI e DDD, só dígitos. Ex.: '5511987654321'
+  const ROLES = ['🍦 Sorvete','🎬 Cinema','☕ Café','🍷 Vinho','🌳 Parque','🎁 Surpresa'];
+  /* ========================== */
+
+  const $ = id => document.getElementById(id);
+  const yes = $('yes'), no = $('no'), hint = $('hint'), modal = $('modal');
+  $('title').textContent = NOME + ', quer sair comigo?';
+  $('doneTitle').textContent = 'Eba, ' + NOME + '! Sabia 🥰';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- corações borbulhando ----------
+  const hearts = $('hearts');
+  const heartSvg = c => '<svg viewBox="0 0 32 30"><path d="M16 29C7 22 1 16 1 9.5 1 4.8 4.6 1 9 1c3 0 5.6 1.7 7 4.2C17.4 2.7 20 1 23 1c4.4 0 8 3.8 8 8.5C31 16 25 22 16 29z" fill="' + c + '"/></svg>';
+  const colors = ['#ff8fb1','#ffb3c8','#e8447a','#ffc2d4','#ff6b98'];
+  function spawn() {
+    const el = document.createElement('div');
+    const s = 14 + Math.random() * 26;
+    el.className = 'h';
+    el.style.cssText = 'left:' + (Math.random() * 100) + 'vw;width:' + s + 'px;height:' + s + 'px;--dx:' + (Math.random() * 60 - 30) + 'px;animation-duration:' + (7 + Math.random() * 6) + 's';
+    el.innerHTML = heartSvg(colors[Math.floor(Math.random() * colors.length)]);
+    hearts.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+  if (!reduce) { for (let i = 0; i < 8; i++) setTimeout(spawn, i * 400); setInterval(spawn, 650); }
+
+  // ---------- botão Não: foge do dedo, sem cobrir textos ----------
+  let n = 0, last = 0, g = 1;
+  const pad = 12;
+  function growYes(k) { g = Math.min(g + k, 1.45); yes.style.setProperty('--g', g); }
+  const lines = ['', 'Ops… esse botão nunca funciona 😅', 'Esse botão é tímido…', '', 'Tem certeza mesmo? 🥺', 'Pensa com carinho…'];
+  const hit = (a, b, m) => a.x < b.right + m && a.x + a.w > b.left - m && a.y < b.bottom + m && a.y + a.h > b.top - m;
+  function flee(px, py) {
+    const r = no.getBoundingClientRect();
+    if (!no.classList.contains('flee')) {
+      no.style.left = r.left + 'px'; no.style.top = r.top + 'px';
+      no.classList.add('flee'); void no.offsetWidth;
+    }
+    const block = ['title', 'sub', 'yes', 'hint', 'foot'].map(id => $(id).getBoundingClientRect());
+    const W = innerWidth - r.width - pad, H = innerHeight - r.height - pad;
+    let best = null;
+    for (let i = 0; i < 60; i++) {
+      const c = { x: pad + Math.random() * Math.max(W - pad, 1), y: pad + Math.random() * Math.max(H - pad, 1), w: r.width, h: r.height };
+      if (block.some(b => hit(c, b, 10))) continue;
+      const d = Math.hypot(c.x + c.w / 2 - (px ?? r.left), c.y + c.h / 2 - (py ?? r.top));
+      if (d < 110) continue;
+      best = c; break;
+    }
+    if (!best) best = { x: pad, y: H };
+    no.style.left = best.x + 'px'; no.style.top = best.y + 'px';
+  }
+  function tryNo(e) {
+    if (e) e.preventDefault();
+    if (n >= 99) return;
+    const now = Date.now();
+    if (now - last < 350) return;
+    last = now; n++;
+    const px = e && e.clientX, py = e && e.clientY;
+    if (n <= 2) { growYes(.1); flee(px, py); }
+    else if (n === 3) { modal.classList.add('on'); $('retry').focus(); }
+    else if (n === 4) { no.textContent = 'Tem certeza? 🥺'; no.style.fontSize = '15px'; no.style.padding = '10px 18px'; growYes(.1); requestAnimationFrame(() => flee(px, py)); }
+    else if (n === 5) { no.textContent = 'Pensa de novo…'; no.style.fontSize = '13px'; no.style.padding = '8px 14px'; growYes(.1); requestAnimationFrame(() => flee(px, py)); }
+    else { becomeYes(); return; }
+    hint.textContent = lines[n] || '';
+  }
+  function becomeYes() {
+    no.classList.remove('flee'); no.style.cssText = '';
+    no.textContent = 'Sim 💖';
+    no.style.background = 'linear-gradient(135deg,#ff7aa2,#e8447a)'; no.style.color = '#fff'; no.style.fontWeight = '700';
+    no.classList.add('back');
+    $('btns').classList.add('stack2');
+    no.removeEventListener('pointerdown', tryNo);
+    no.removeEventListener('pointerenter', onHover);
+    no.addEventListener('click', accept);
+    hint.textContent = 'Agora sim, as duas opções estão corretas 😌';
+    n = 99;
+  }
+  function onHover(e) { if (e.pointerType === 'mouse') tryNo(e); }
+  no.addEventListener('pointerenter', onHover);
+  no.addEventListener('pointerdown', tryNo);
+  no.addEventListener('click', e => { if (n < 99) e.preventDefault(); });
+  no.addEventListener('keydown', e => { if (n < 99 && (e.key === 'Enter' || e.key === ' ')) tryNo(e); });
+  $('retry').addEventListener('click', () => { modal.classList.remove('on'); hint.textContent = 'Erro 400: resposta não reconhecida 🤓'; yes.focus(); });
+  addEventListener('resize', () => { if (no.classList.contains('flee')) flee(); });
+
+  // ---------- Sim ----------
+  let chosen = '';
+  function accept() {
+    $('ask').style.display = 'none';
+    $('done').classList.add('on');
+    no.remove();
+    burst();
+    $('chips').innerHTML = ROLES.map((r, i) => '<button type="button" class="chip" aria-pressed="false" data-i="' + i + '">' + r + '</button>').join('');
+  }
+  yes.addEventListener('click', accept);
+  $('chips').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    chosen = ROLES[+b.dataset.i].replace(/^\S+\s/, '');
+    const text = 'Oi ' + DE + '! Aceito sair com você 💖 Bora de ' + chosen.toLowerCase() + '?';
+    const go = $('go');
+    go.href = 'https://api.whatsapp.com/send?phone=' + WHATSAPP + '&text=' + encodeURIComponent(text);
+    go.setAttribute('aria-disabled', 'false');
+    $('msg').textContent = 'Mensagem: "' + text + '"';
+    if (!reduce) burst(40);
+  });
+
+  // ---------- confete de corações ----------
+  const cv = $('fx'), ctx = cv.getContext('2d');
+  let parts = [], raf = 0;
+  function size() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+  size(); addEventListener('resize', size);
+  function drawHeart(x, y, s, c, a) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s / 30, s / 30); ctx.fillStyle = c;
+    ctx.beginPath(); ctx.moveTo(0, 12);
+    ctx.bezierCurveTo(-18, 0, -15, -16, 0, -8); ctx.bezierCurveTo(15, -16, 18, 0, 0, 12);
+    ctx.fill(); ctx.restore();
+  }
+  function burst(count) {
+    if (reduce) return;
+    const cx = innerWidth / 2, cy = innerHeight * .42;
+    for (let i = 0; i < (count || 140); i++) {
+      const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 9;
+      parts.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, s: 10 + Math.random() * 16,
+        c: colors[i % colors.length], r: Math.random() * 6, vr: (Math.random() - .5) * .2, life: 0 });
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function shatter(r) {
+    if (reduce) return;
+    const shard = ['#f1e3e8','#e2cbd3','#8a5464','#c9a9b5','#ffffff'];
+    for (let i = 0; i < 46; i++) {
+      const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 8;
+      parts.push({ k: 1, x: r.left + Math.random() * r.width, y: r.top + Math.random() * r.height,
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, s: 4 + Math.random() * 9,
+        c: shard[i % shard.length], r: Math.random() * 6, vr: (Math.random() - .5) * .5, life: 0 });
+    }
+    for (let i = 0; i < 6; i++) parts.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, vx: (Math.random() - .5) * 8, vy: -3 - Math.random() * 5,
+      s: 10 + Math.random() * 8, c: '#8a5464', r: Math.random() * 6, vr: (Math.random() - .5) * .3, life: 0 });
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function tick() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    parts = parts.filter(p => p.life < 160 && p.y < innerHeight + 40);
+    for (const p of parts) {
+      p.vy += p.k ? .35 : .22; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life += p.k ? 2 : 1;
+      ctx.globalAlpha = Math.max(0, 1 - p.life / 160);
+      if (p.k) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66); ctx.restore(); }
+      else drawHeart(p.x, p.y, p.s, p.c, p.r);
+    }
+    ctx.globalAlpha = 1;
+    raf = parts.length ? requestAnimationFrame(tick) : 0;
+  }
+}
+</script>
+</body>
+</html>
